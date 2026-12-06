@@ -39,6 +39,7 @@ export const SUITES = [
   "test-session-record.mjs",
   "test-personal-challenge.mjs",
   "test-reading-performance.mjs",
+  "test-reading-metrics.mjs",
   "test-baseline-comparison.mjs",
   "test-diagnostic-messaging.mjs",
   "test-paraphrase-validation.mjs",

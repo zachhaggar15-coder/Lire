@@ -13,9 +13,6 @@ import type { PurchaseState } from "@/lib/premium/purchase";
 import { FEATURES, FREE_DAILY_NEW_SAVES } from "@/lib/access/features";
 import { LEGAL } from "@/lib/legal";
 
-/** UK launch price, used only for information outside the Android app. Checkout always shows Google Play's price. */
-const UK_LAUNCH_PRICE = "£3.99";
-
 function formatDate(iso: string | null): string | null {
   if (!iso) return null;
   const time = Date.parse(iso);
@@ -97,7 +94,7 @@ export default function PremiumPageClient() {
     }
   }
 
-  const priceLabel = offer ? `${offer.price}${offer.period === "month" ? " a month" : offer.period === "year" ? " a year" : ""}` : `${UK_LAUNCH_PRICE} a month in the UK`;
+  const priceLabel = offer ? `${offer.price}${offer.period === "month" ? " a month" : offer.period === "year" ? " a year" : ""}` : "See your price in Google Play";
   const expiry = formatDate(status.expiresAt);
   const complimentary = status.isPremium && status.source === "complimentary";
 
@@ -111,7 +108,6 @@ export default function PremiumPageClient() {
         {!complimentary && (
           <p className="mt-2 text-sm text-cream/90">
             {priceLabel}
-            {!offer && " · the exact price and any tax are shown by Google Play before you pay"}
           </p>
         )}
       </section>

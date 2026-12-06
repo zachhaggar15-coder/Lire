@@ -31,6 +31,7 @@ import {
   type ResolvedMeaning,
   type SentenceMeaning,
 } from "@/lib/dictionary/resolveMeaning";
+import { recordFirstReadingCompletion } from "@/lib/readingMetrics";
 import { getProgress, markCompleted, markOpened } from "@/lib/progress";
 import { activeMinutesFromMs, recordArchiveEntry } from "@/lib/archive";
 import { defaultSpacedRepetitionFields } from "@/lib/spacedRepetition";
@@ -1453,8 +1454,7 @@ export default function Reader({ text }: { text: ReadingText }) {
     // page's recommendations — see src/lib/recommendation/interests.ts.
     // A General import says nothing about what the reader likes to read.
     if (!text.topicUnset) recordArticleCompleted(text.category);
-    if (!wasAlreadyCompleted) {
-    }
+    if (!wasAlreadyCompleted) recordFirstReadingCompletion();
     completedRef.current = true;
     finalizeReadingSession(true);
     const result = recordGamifiedArticleCompletion({

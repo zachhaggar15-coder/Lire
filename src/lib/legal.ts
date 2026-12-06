@@ -19,7 +19,6 @@ export const LEGAL = {
   privacyEffectiveDate: "8 October 2026",
   termsEffectiveDate: "8 October 2026",
   minimumAge: 13,
-  premiumPrice: "£3.99 a month",
 } as const;
 
 export function isPlaceholder(value: string): boolean {

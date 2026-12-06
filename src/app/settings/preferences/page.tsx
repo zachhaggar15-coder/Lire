@@ -14,6 +14,7 @@ import { FeedbackButton } from "@/components/FeedbackModal";
 import PwaInstallCard from "@/components/PwaInstallCard";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { PLAY_STORE_URL, isAndroidApp } from "@/lib/androidApp";
+import { readingMetricsEnabled, readingMetricsOptedIn, setReadingMetricsConsent } from "@/lib/readingMetrics";
 import { markRated } from "@/lib/ratePrompt";
 import { deploymentEnvironment } from "@/lib/config";
 
@@ -118,7 +119,10 @@ export default function SettingsPage() {
   const [selectedLevel, setSelectedLevel] = useState<Difficulty>("A1");
   const [offlineCount, setOfflineCount] = useState(0);
   const [inAndroidApp, setInAndroidApp] = useState(false);
+  const [readingMetrics, setReadingMetrics] = useState(false);
+  const [metricsError, setMetricsError] = useState(false);
   useEffect(() => {
+    setReadingMetrics(readingMetricsOptedIn());
     setSettings(getSettings());
     setSelectedLevel(getSelectedReadingLevel());
     setOfflineCount(getOfflineRssTextCount());
@@ -302,6 +306,21 @@ export default function SettingsPage() {
             </div>
           </div>
           {!inAndroidApp && <PwaInstallCard />}
+          {inAndroidApp && readingMetricsEnabled && (
+            <>
+              <Toggle
+                checked={readingMetrics}
+                onChange={(value) => {
+                  const saved = setReadingMetricsConsent(value);
+                  setMetricsError(!saved);
+                  setReadingMetrics(readingMetricsOptedIn());
+                }}
+                label="Share reading stats (optional)"
+                description="Help improve Sorlio by sharing two counts: when you finish a reading and when you come back on another day within a week. No stories, words or account details are sent. Off by default."
+              />
+              {metricsError && <p role="status" className="text-sm text-ink-muted">This device could not save your choice.</p>}
+            </>
+          )}
           <SettingsLink href="/privacy" title="Privacy" description="What Sorlio stores, why, and your choices." />
           <SettingsLink href="/terms" title="Terms of use" description="The rules for using Sorlio and Premium." />
           <SettingsLink href="/credits" title="Credits and licences" description="Where Sorlio's texts, dictionary and news come from." />

@@ -9,6 +9,7 @@ import ViewportHeightVar from "@/components/ViewportHeightVar";
 import StorageMigrations from "@/components/StorageMigrations";
 import RssPrefetch from "@/components/RssPrefetch";
 import AppNavigationPolish from "@/components/AppNavigationPolish";
+import ReadingMetricsObserver from "@/components/ReadingMetricsObserver";
 import OfflineBanner from "@/components/OfflineBanner";
 import ThemeController from "@/components/ThemeController";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -132,6 +133,7 @@ export default function RootLayout({
         <ThemeController />
         <ServiceWorker />
         <IdentityController />
+        <ReadingMetricsObserver />
         <StorageWarning />
         <ViewportHeightVar />
         <AppNavigationPolish />

@@ -1,5 +1,11 @@
 # Google Play Data safety worksheet — Sorlio 1.1.0
 
+> If enabling the Android reading metrics pilot, revise this worksheet and the
+> Play declaration before activation. Review **App activity → App interactions**
+> as optional collection for analytics (not advertising or personalisation).
+> No account IDs, device IDs, content or location are sent with these events.
+> See [pilot release checks](release/reading-metrics-pilot.md).
+
 Prepared from the code on `release/sorlio-production-hardening`, not from the
 earlier closed-test build. These are **recommended answers**; nothing has been
 submitted to Play Console. Re-check this sheet against the code before every
