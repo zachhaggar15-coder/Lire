@@ -16,8 +16,8 @@ export const LEGAL = {
   contactEmail: "Sorlio@proton.me",
   /** Region of the Supabase project holding accounts and synced data (eu-central-1). */
   databaseRegion: "the EU (Frankfurt, Germany)",
-  privacyEffectiveDate: "8 October 2026",
-  termsEffectiveDate: "8 October 2026",
+  privacyEffectiveDate: "6 December 2026",
+  termsEffectiveDate: "6 December 2026",
   minimumAge: 13,
 } as const;
 

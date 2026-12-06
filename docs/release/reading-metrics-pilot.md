@@ -15,8 +15,8 @@ Enable only in an isolated preview first, on a separate Supabase project.
 The server uses the existing service-role-only daily count function and
 scheduled retention (400 days). Check that the database and shared Redis
 are configured for the intended environment, and that the maintenance job
-is running. The privacy page adds its disclosure only when the flag is on.
-Update the policy effective date when publishing the changed privacy notice.
+is running. The privacy page explains the opt-in ahead of rollout and states that nothing
+is sent when the switch is unavailable or off.
 
 ## What to measure
 
