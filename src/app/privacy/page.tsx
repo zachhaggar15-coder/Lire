@@ -20,7 +20,7 @@ const Mail = () => (
 /** Plain-language summary first: Sorlio is used by readers from 13 up. */
 const shortVersion = [
   "You can use Sorlio without an account. Your saved words, progress and settings then stay on your device.",
-  "Sorlio has no adverts, no analytics or tracking tools, and never sells your data.",
+  "Sorlio has no in-app adverts and never sells your data. Optional reading statistics, where available in the Android app, are off unless you turn them on.",
   "If you sign in with Google, Sorlio keeps your email address and your learning data so it can sync between your devices. It does not keep your name or photo.",
   "Texts you import stay on your device unless you choose to sync them.",
   "AI features (Premium) send the word, sentence or text you ask about to OpenAI to get an answer. Nothing else about you is sent.",
@@ -95,7 +95,7 @@ const sections: Section[] = [
     body: (
       <>
         <p>
-          Premium costs {LEGAL.premiumPrice}, is bought through Google Play and needs a Sorlio account so it can be restored on your other devices. Google handles the payment; we never receive your card or bank details.
+          Premium is bought through Google Play, which shows you the current price before you pay. It needs a Sorlio account so it can be restored on your other devices. Google handles the payment; we never receive your card or bank details.
         </p>
         <p className="mt-2">
           To provide Premium we keep the subscription&rsquo;s product, Google Play purchase and order references, its state (for example active, cancelled or on hold), renewal and expiry times, and when we last checked it with Google. Google tells us directly when a subscription changes, so Premium stays accurate if you cancel, pause or are refunded. These records are kept while your account exists. A log of Google&rsquo;s notifications, holding only a one-way fingerprint of the purchase reference, is kept for 90 days.
@@ -136,12 +136,22 @@ const sections: Section[] = [
     ),
   },
   {
+    title: "Optional reading statistics on Android",
+    body: (
+      <>
+        <p>If your version of the Android app shows Share reading stats in Settings → Account and app, you can choose to turn it on. If the setting is unavailable or switched off, no reading statistics are sent. You can switch it off at any time without losing features.</p>
+        <p className="mt-2">Sorlio adds to one daily total the first time you finish a reading after opting in, and to another total if you return on another day within a week. Your choice and the information used to count each event once stay on this device. We do not send your reading content, word lookups, account or device identifiers, or advertising or location information.</p>
+        <p className="mt-2">Only daily totals are stored in Supabase, for up to 400 days under Sorlio&rsquo;s scheduled cleanup. If you opt out, no new events are sent; earlier totals cannot be linked back to you or removed individually. The service briefly uses your IP address to prevent abuse, as described below.</p>
+      </>
+    ),
+  },
+  {
     title: "Keeping Sorlio running and secure",
     body: (
       <>
         <p>Like any website, our hosting provider (Vercel) receives your IP address, device type and the page requested with each request, and keeps short-lived server logs to run and secure the service.</p>
         <p className="mt-2">
-          To stop abuse, some requests (feedback, account checks, sign-in to the admin area) are limited per IP address; the address is held for at most 15 minutes for this. We also keep daily totals with no information about who made them, such as &ldquo;AI requests that failed&rdquo; or &ldquo;accounts deleted&rdquo;, for up to 400 days.
+          To stop abuse, some requests (feedback, account checks, optional reading statistics, sign-in to the admin area) are limited per IP address; the address is held for at most 15 minutes for this. We also keep daily totals with no information about who made them, such as &ldquo;AI requests that failed&rdquo; or &ldquo;accounts deleted&rdquo;, for up to 400 days.
         </p>
       </>
     ),
@@ -151,7 +161,7 @@ const sections: Section[] = [
     body: (
       <ul className="list-disc space-y-1 pl-5">
         <li>No adverts, and no advertising or marketing profiles.</li>
-        <li>No analytics, crash-reporting or tracking tools, and no tracking across other apps or websites.</li>
+        <li>No third-party analytics SDKs, crash reporting or tracking across other apps or websites.</li>
         <li>No selling or renting of personal data.</li>
         <li>No location, contacts, camera or microphone access, and no push notifications.</li>
         <li>No public profiles, chat or contact with other users.</li>
@@ -225,7 +235,7 @@ const sections: Section[] = [
     title: "Earlier test versions",
     body: (
       <p>
-        Test versions of Sorlio released before this policy could, if you agreed, collect anonymous usage analytics and crash reports. This version collects neither. The analytics records collected earlier are being deleted; contact <Mail /> if you have questions about them.
+        Earlier test versions of Sorlio could collect usage analytics and crash reports with your agreement. That collection was retired. Contact <Mail /> if you have questions about the earlier records.
       </p>
     ),
   },

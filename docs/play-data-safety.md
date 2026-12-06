@@ -1,5 +1,26 @@
 # Google Play Data safety worksheet — Sorlio 1.1.0
 
+## Update for the optional reading statistics pilot
+
+Apply this change to the existing Play Console answers before enabling the flag.
+Keep the existing answers for accounts, payments, sync and other app behaviour.
+
+| Play question | Reading statistics answer |
+|---|---|
+| Category/type | App activity → App interactions |
+| Collected | Yes: the app sends a completion or return event to its own server if enabled by the reader. |
+| Shared | No for these reading statistics: handled by Sorlio and its hosting/database processors, not advertisers. |
+| Processed ephemerally | No: daily totals are kept for up to 400 days. |
+| Required or optional | Optional: off by default, and all features work with it off. |
+| Purpose | Analytics only, not advertising or personalisation. |
+| Encryption | HTTPS in transit. |
+| Identifiers | No account, device or advertising identifiers are sent with these events. |
+| Privacy notice | https://sorlio.site/privacy (see Optional reading statistics on Android). |
+
+This supplements the historical 1.1.0 worksheet below; it has not been submitted.
+See [rollout and test steps](release/reading-metrics-pilot.md).
+
+
 Prepared from the code on `release/sorlio-production-hardening`, not from the
 earlier closed-test build. These are **recommended answers**; nothing has been
 submitted to Play Console. Re-check this sheet against the code before every

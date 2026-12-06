@@ -50,7 +50,7 @@ const sections: Section[] = [
     title: "Premium subscription",
     body: (
       <ul className="list-disc space-y-1 pl-5">
-        <li>Premium costs {LEGAL.premiumPrice} (or the local price Google Play shows you) and renews automatically every month until you cancel. There is no free trial.</li>
+        <li>Google Play shows your local price before you subscribe. Premium renews automatically every month until you cancel. There is no free trial.</li>
         <li>You buy and manage Premium through Google Play with a Sorlio account, and Google Play&rsquo;s terms apply to the payment. If you are under 18, ask a parent or guardian before subscribing.</li>
         <li>
           You can cancel at any time in{" "}
