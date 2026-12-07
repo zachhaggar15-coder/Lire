@@ -103,6 +103,7 @@ import { FeedbackButton } from "@/components/FeedbackModal";
 import AppIcon from "@/components/AppIcon";
 import CoachMark from "@/components/onboarding/CoachMark";
 import { editorialLevel, recordedLevel } from "@/lib/readingLevel";
+import { FIRST_A2_STORY, lessonPartRanges } from "@/lib/readingExperience";
 
 
 /**
@@ -263,6 +264,8 @@ export default function Reader({ text }: { text: ReadingText }) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [status, setStatus] = useState<TextStatus>("unread");
   const [lessonStep, setLessonStep] = useState(0);
+  const [firstLessonFormat, setFirstLessonFormat] = useState<"short" | "scroll" | "guided">("short");
+  const isFirstA2Story = text.id === FIRST_A2_STORY;
   const [difficulty, setDifficulty] = useState<DifficultyEstimate | null>(null);
   const [articleSavedWordCount, setArticleSavedWordCount] = useState(0);
   const [articleFeedback, setArticleFeedback] = useState<ArticleDifficultyFeedback | null>(null);
@@ -396,17 +399,15 @@ export default function Reader({ text }: { text: ReadingText }) {
     () => (showInterpretationChecks ? buildHeadlineComparison(text, articlePool) : null),
     [articlePool, showInterpretationChecks, text]
   );
-  const isChunkedStarterLesson = isStarterLesson && !rereadMode && status !== "completed";
-  const visibleParagraphEntries = useMemo(
-    () =>
-      isChunkedStarterLesson
-        ? [{ sentences: paragraphs[Math.min(lessonStep, Math.max(0, paragraphs.length - 1))] ?? [], paragraphIndex: Math.min(lessonStep, Math.max(0, paragraphs.length - 1)) }]
-        : paragraphs.map((sentences, paragraphIndex) => ({ sentences, paragraphIndex })),
-    [isChunkedStarterLesson, lessonStep, paragraphs]
-  );
-  // "Part" = one paragraph-sized chunk of the reading. Kept as a single,
-  // coherent progress hierarchy: PART x OF y · N sentences, one bar.
-  const lessonStepCount = Math.max(1, paragraphs.length);
+  const lessonFormat = isFirstA2Story ? firstLessonFormat : "guided";
+  const isChunkedStarterLesson = isStarterLesson && lessonFormat !== "scroll" && !rereadMode && status !== "completed";
+  const lessonParts = useMemo(() => lessonPartRanges(paragraphs.length, lessonFormat), [paragraphs.length, lessonFormat]);
+  const currentPart = lessonParts[Math.min(lessonStep, lessonParts.length - 1)];
+  const visibleParagraphEntries = useMemo(() => {
+    const entries = paragraphs.map((sentences, paragraphIndex) => ({ sentences, paragraphIndex }));
+    return isChunkedStarterLesson ? entries.slice(currentPart.start, currentPart.end) : entries;
+  }, [currentPart, isChunkedStarterLesson, paragraphs]);
+  const lessonStepCount = lessonParts.length;
   const currentLessonStep = Math.min(lessonStep + 1, lessonStepCount);
   const isLastLessonStep = currentLessonStep >= lessonStepCount;
   const lessonProgress = isChunkedStarterLesson ? toPercent(currentLessonStep / lessonStepCount) : 100;
@@ -1663,7 +1664,7 @@ export default function Reader({ text }: { text: ReadingText }) {
   }
 
   function handleContinueLesson() {
-    setLessonStep((step) => Math.min(step + 1, Math.max(0, paragraphs.length - 1)));
+    setLessonStep((step) => Math.min(step + 1, lessonStepCount - 1));
     setActiveWord(null);
     setActiveSentence(null);
     requestAnimationFrame(() => {
@@ -1995,6 +1996,28 @@ export default function Reader({ text }: { text: ReadingText }) {
           <p className="mt-1">About {toPercent(difficulty.unknownWordRatio)}% of the words may be new to you.</p>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
+          {isFirstA2Story && status !== "completed" && !rereadMode && (
+            <label className="flex min-h-11 w-full items-center justify-between gap-2 text-xs font-semibold text-ink">
+              Reading format
+              <select
+                value={firstLessonFormat}
+                onChange={(event) => {
+                  const format = event.currentTarget.value;
+                  if (format !== "short" && format !== "scroll" && format !== "guided") return;
+                  const currentParagraph = isChunkedStarterLesson ? currentPart.start : 0;
+                  const nextParts = lessonPartRanges(paragraphs.length, format);
+                  const nextStep = nextParts.findIndex(({ start, end }) => currentParagraph >= start && currentParagraph < end);
+                  setLessonStep(Math.max(0, nextStep));
+                  setFirstLessonFormat(format);
+                }}
+                className="min-h-11 rounded-xl border border-cream-dark bg-cream-card px-2 text-ink"
+              >
+                <option value="short">Short sections</option>
+                <option value="scroll">Scroll through</option>
+                <option value="guided">One paragraph at a time</option>
+              </select>
+            </label>
+          )}
           {canUseSpeech && (
             <button
               type="button"
