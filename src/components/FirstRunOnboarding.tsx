@@ -47,6 +47,7 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
   const [screen, setScreen] = useState<"welcome" | "level">("welcome");
   const [level, setLevel] = useState<Difficulty | null>(null);
   const [showMore, setShowMore] = useState(false);
+  const [sampleOpen, setSampleOpen] = useState(false);
 
   function start() {
     if (!level) return;
@@ -68,8 +69,27 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
           <p className="mt-3 text-base leading-relaxed text-ink-muted">
             Read French at your level, tap anything you don&rsquo;t understand, and review useful words later.
           </p>
+          <div className="mt-5 rounded-card border border-cream-dark bg-cream-card p-4">
+            <p className="text-xs font-semibold text-ink-muted">Try tapping the highlighted French.</p>
+            <p lang="fr" className="mt-1 font-french text-xl text-ink">
+              Je{" "}
+              <button
+                type="button"
+                aria-expanded={sampleOpen}
+                aria-controls="welcome-word-meaning"
+                onClick={() => setSampleOpen((open) => !open)}
+                className="min-h-11 rounded-lg bg-brand-light px-1.5 font-semibold text-brand underline underline-offset-4"
+              >
+                m&rsquo;en souviendrai
+              </button>{" "}
+              longtemps !
+            </p>
+            <p id="welcome-word-meaning" role="status" className="mt-1 text-sm text-ink" hidden={!sampleOpen}>
+              I&rsquo;ll remember it. In this sentence: I&rsquo;ll remember it for a long time.
+            </p>
+          </div>
         </div>
-        <div style={{ paddingBottom: "calc(1rem + var(--safe-bottom))" }}>
+        <div className="pt-4" style={{ paddingBottom: "calc(1rem + var(--safe-bottom))" }}>
           <button type="button" onClick={() => setScreen("level")} className="ligne-pill min-h-12 w-full bg-brand text-cream">
             Get started
           </button>

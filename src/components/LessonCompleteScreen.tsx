@@ -228,6 +228,20 @@ export default function LessonCompleteScreen({
             .join(" · ")}
         </p>
 
+        {reviewItems.some((item) => item.saved) && (
+          <section aria-labelledby="completion-saved-title" className="mt-4 rounded-card border border-cream-dark bg-cream-card p-4">
+            <h2 id="completion-saved-title" className="text-sm font-semibold text-ink">Words from this reading</h2>
+            <p className="mt-1 text-sm text-ink-muted">Find these in Review next time.</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {reviewItems.filter((item) => item.saved).slice(0, 3).map((item) => (
+                <li lang="fr" key={`${item.kind}-${item.french}`} className="rounded-full bg-brand-light px-2.5 py-1 text-sm text-brand">
+                  {item.french}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {dailyGoalOffer && !goalAnswered && (
           <div className="lesson-complete-card-enter mt-4 rounded-card border border-cream-dark bg-cream-card p-4">
             <p className="font-semibold text-ink">Want a small daily target?</p>
