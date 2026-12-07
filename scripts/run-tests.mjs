@@ -48,6 +48,7 @@ export const SUITES = [
   "test-paraphrase-fallback.mjs",
   "test-paraphrase-session-integration.mjs",
   "test-onboarding-walkthrough.mjs",
+  "test-paper-theme.mjs",
   "test-closed-test-update-1.mjs",
   "test-saved-word-review-flow.mjs",
   "test-review-membership.mjs",

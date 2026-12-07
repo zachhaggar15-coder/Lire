@@ -245,7 +245,7 @@ export default function MeaningSheet({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 lang="fr" className="font-french text-2xl font-bold leading-tight text-ink">{meaning?.displayFrench}</h3>
+          <h3 lang="fr" className="font-french text-2xl font-bold leading-tight text-brand">{meaning?.displayFrench}</h3>
           {/* Only when the reader tapped something smaller than the unit being
               explained — tapping "compte" inside "se rendre compte". */}
           {meaning?.partOfExpression && (
@@ -284,8 +284,8 @@ export default function MeaningSheet({
       )}
 
       {/* The one authoritative answer. */}
-      <div className="mt-3 rounded-2xl bg-brand-light/80 p-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand">Meaning here</p>
+      <div className="mt-3 rounded-xl border border-cream-dark border-l-[3px] border-l-accent-pinktext bg-cream-card p-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-accent-pinktext">Meaning here</p>
         {meaning?.abstained ? (
           <>
             <p className="mt-1 text-base font-semibold text-ink">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PaperBrand, PaperCafe } from "@/components/PaperBrand";
 import type { Difficulty } from "@/types";
 import { saveOnboarding } from "@/lib/onboarding";
 import { getNextTextForReader } from "@/lib/journey/state";
@@ -61,16 +62,18 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
   if (screen === "welcome") {
     return (
       <section className="flex min-h-[calc(100dvh-6rem)] flex-col justify-between" aria-labelledby="welcome-title">
-        <div className="pt-10">
-          <p className="font-french text-[40px] leading-none text-brand">Sorlio</p>
-          <h1 id="welcome-title" className="mt-6 text-[30px] font-semibold leading-tight text-ink">
+        <div className="pt-4">
+          <div className="border-b border-cream-dark pb-3"><PaperBrand /></div>
+          <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.15em] text-accent-pinktext">Your French reading room</p>
+          <h1 id="welcome-title" className="mt-3 font-french text-[clamp(1.85rem,8.6vw,2.5rem)] font-normal leading-[1.13] text-brand">
             Learn French by reading it.
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-ink-muted">
-            Read French at your level, tap anything you don&rsquo;t understand, and review useful words later.
+          <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
+            Read French at your level, tap words for their meaning, and save useful ones for review.
           </p>
-          <div className="mt-5 rounded-card border border-cream-dark bg-cream-card p-4">
-            <p className="text-xs font-semibold text-ink-muted">Try tapping the highlighted French.</p>
+          <div className="mt-4"><PaperCafe /></div>
+          <div className="mt-4 rounded-2xl border border-cream-dark bg-cream-sunken px-4 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-pinktext">Try a translation</p>
             <p lang="fr" className="mt-1 font-french text-xl text-ink">
               Je{" "}
               <button
@@ -78,7 +81,7 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
                 aria-expanded={sampleOpen}
                 aria-controls="welcome-word-meaning"
                 onClick={() => setSampleOpen((open) => !open)}
-                className="min-h-11 rounded-lg bg-brand-light px-1.5 font-semibold text-brand underline underline-offset-4"
+                className="min-h-11 rounded-lg bg-accent-pink px-1.5 font-semibold text-ink underline decoration-accent-pinktext decoration-2 underline-offset-4"
               >
                 m&rsquo;en souviendrai
               </button>{" "}
@@ -102,7 +105,8 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
 
   return (
     <section className="flex min-h-[calc(100dvh-6rem)] flex-col justify-between" aria-labelledby="level-title">
-      <div className="pt-6">
+      <div className="pt-4">
+        <div className="mb-3 border-b border-cream-dark pb-3"><PaperBrand /></div>
         <button type="button" onClick={() => setScreen("welcome")} className="min-h-11 text-sm font-semibold text-ink-muted">
           ‹ Back
         </button>

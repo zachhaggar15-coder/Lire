@@ -8,7 +8,7 @@ import { localStore } from "@/lib/localData/store";
 const KEY = "lire.settings.v1";
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: "system",
+  theme: "light",
   showSavedHighlights: true,
   fontSize: "medium",
   speechRate: 1,
