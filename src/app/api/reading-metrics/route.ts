@@ -5,7 +5,17 @@ const counters = new Map([
   ["first_completion", "reading.first_completion"],
   ["return_within_week", "reading.return_within_week"],
 ]);
-const maxBytes = 32;
+const funnelCounters = new Map([
+  ["web:first_read", "funnel.web_first_read"],
+  ["web:read_again_within_week", "funnel.web_read_again_within_week"],
+  ["web:upgrade_viewed", "funnel.web_upgrade_viewed"],
+  ["web:play_store_clicked", "funnel.web_play_store_clicked"],
+  ["android:first_read", "funnel.android_first_read"],
+  ["android:read_again_within_week", "funnel.android_read_again_within_week"],
+  ["android:upgrade_viewed", "funnel.android_upgrade_viewed"],
+  ["android:checkout_started", "funnel.android_checkout_started"],
+]);
+const maxBytes = 40;
 
 async function readMetric(request: Request): Promise<string | null> {
   const reader = request.body?.getReader();
@@ -31,14 +41,20 @@ async function readMetric(request: Request): Promise<string | null> {
 }
 
 export async function POST(request: Request) {
-  if (process.env.NEXT_PUBLIC_READING_METRICS !== "1") return new Response(null, { status: 404 });
+  const readingEnabled = process.env.NEXT_PUBLIC_READING_METRICS === "1";
+  const webEnabled = process.env.NEXT_PUBLIC_SORLIO_FUNNEL_WEB === "1";
+  const androidEnabled = process.env.NEXT_PUBLIC_SORLIO_FUNNEL_ANDROID === "1";
+  if (!readingEnabled && !webEnabled && !androidEnabled) return new Response(null, { status: 404 });
   if (request.headers.get("origin") !== new URL(request.url).origin) {
     return new Response(null, { status: 403 });
   }
   if (!/^text\/plain(?:;|$)/i.test(request.headers.get("content-type") ?? "")) {
     return new Response(null, { status: 415 });
   }
-  const counter = counters.get((await readMetric(request)) ?? "");
+  const name = (await readMetric(request)) ?? "";
+  const funnelEnabled = name.startsWith("web:") ? webEnabled : androidEnabled;
+  const counter = (readingEnabled ? counters.get(name) : undefined) ??
+    (funnelEnabled ? funnelCounters.get(name) : undefined);
   if (!counter) return new Response(null, { status: 400 });
   if (!(await rateLimit(`reading-metrics:${clientIp(request)}`, 15, 60_000))) {
     return new Response(null, { status: 429 });

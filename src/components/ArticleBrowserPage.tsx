@@ -330,6 +330,7 @@ export default function ArticleBrowserPage({ mode }: { mode: Mode }) {
         </div>
       )}
 
+      {mode === "live" && <EverydayReadingPick level={selectedLevel} />}
       {mode === "live" && state === "loading" && <ArticleLoadingState slow={isSlowLoading} onRetry={() => setReloadKey((key) => key + 1)} />}
 
       {state === "error" && (
@@ -533,6 +534,26 @@ function LessonsContent({
         </details>
       </div>
     </>
+  );
+}
+
+function EverydayReadingPick({ level }: { level: Difficulty }) {
+  const isBeginner = level === "A1" || level === "A2";
+  const id = isBeginner ? "starter-a2-063" : "starter-b1-058";
+  const pick = getBuiltInTextById(id);
+  if (!pick) return null;
+  return (
+    <section aria-labelledby="everyday-pick-title" className="mb-5 rounded-card border border-cream-dark bg-cream-card p-4">
+      <p className="ligne-label text-brand">Everyday French · {pick.difficulty} · {pick.minutes} min</p>
+      <h2 id="everyday-pick-title" lang="fr" className="mt-1 font-french text-xl text-ink">{pick.title}</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        {isBeginner ? "Read about booking a weekend trip by train." : "Read about the return of overnight trains."}
+        {" "}A practice text, separate from the live news below.
+      </p>
+      <Link href={`/reader/${id}`} className="ligne-pill mt-3 inline-flex min-h-11 items-center bg-brand-light text-brand">
+        Read the {pick.difficulty} pick
+      </Link>
+    </section>
   );
 }
 

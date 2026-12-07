@@ -8,6 +8,8 @@ import { canUseAI } from "@/lib/access/accessModel";
 import { useAccess } from "@/lib/access/useAccess";
 import PronounceButton from "@/components/PronounceButton";
 import BottomSheet from "@/components/BottomSheet";
+import SentenceExplanationExample from "@/components/SentenceExplanationExample";
+import { isSentencePreview } from "@/lib/readingExperience";
 
 export interface ActiveSentenceState {
   sentence: string;
@@ -110,13 +112,15 @@ export default function SentenceSheet({ state, articleTitle, onClose, onAiReques
             </>
           )}
           {!aiAllowed && (
-            <p className="text-xs leading-relaxed text-ink-muted">
-              AI explanations of whole sentences are part of{" "}
-              <Link href="/premium" className="font-semibold text-brand underline underline-offset-2">
-                Premium
-              </Link>
-              .
-            </p>
+            <>
+              {isSentencePreview(state?.sentence) && <SentenceExplanationExample />}
+              <p className="mt-3 text-xs leading-relaxed text-ink-muted">
+                Understand why the sentence is written that way, not just what the words mean.{" "}
+                <Link href="/premium" className="font-semibold text-brand underline underline-offset-2">
+                  Explore sentence help with Premium
+                </Link>
+              </p>
+            </>
           )}
           {aiState === "loading" && (
             <button
