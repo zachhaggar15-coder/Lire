@@ -261,6 +261,7 @@ export default function Reader({ text }: { text: ReadingText }) {
   const [estimatedVocabulary, setEstimatedVocabulary] = useState<Set<string>>(new Set());
   const [recentSavedWords, setRecentSavedWords] = useState<Set<string>>(new Set());
   const [activeWord, setActiveWord] = useState<ActiveMeaningState | null>(null);
+  const [highlightedWord, setHighlightedWord] = useState<{ tokens: Token[]; index: number } | null>(null);
   const [activeSentence, setActiveSentence] = useState<ActiveSentenceState | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [status, setStatus] = useState<TextStatus>("unread");
@@ -1077,6 +1078,7 @@ export default function Reader({ text }: { text: ReadingText }) {
     // uncertain the sheet says so and offers AI help (Premium), which runs only
     // if the reader asks.
     lastTap.current = { tokens, tokenIndex: index, sentenceText };
+    setHighlightedWord({ tokens, index });
     setActiveSentence(null);
     setActiveWord({
       meaning,
@@ -1826,6 +1828,11 @@ export default function Reader({ text }: { text: ReadingText }) {
     const renderedTokens: ReactNode[] = [];
     for (let ti = startIndex; ti <= endIndex; ti++) {
       const tok = sg.tokens[ti];
+      const selected =
+        !rereadMode && activeWord !== null && highlightedWord?.tokens === sg.tokens && highlightedWord.index === ti;
+      const tokenTone = selected
+        ? "bg-accent-pink underline decoration-accent-pinktext decoration-2 underline-offset-4"
+        : !rereadMode && isHighlightedReference(sg.tokens, ti) ? "bg-brand-light ring-2 ring-brand/40" : "";
 
       renderedTokens.push(
         tok.isWord ? (
@@ -1845,7 +1852,8 @@ export default function Reader({ text }: { text: ReadingText }) {
               if (rereadMode) return;
               handleWordTap(sg.text, sg.tokens, ti);
             }}
-            className={`${wordClassName(tok)} ${!rereadMode && isHighlightedReference(sg.tokens, ti) ? "bg-brand-light ring-2 ring-brand/40" : ""}`}
+            data-lookup-active={selected || undefined}
+            className={`${selected ? "reader-tap-target cursor-pointer rounded px-0.5 py-0.5" : wordClassName(tok)} ${tokenTone}`}
           >
             {tok.text}
           </span>
@@ -1890,8 +1898,6 @@ export default function Reader({ text }: { text: ReadingText }) {
     return renderSentenceFrame(sg, key, renderTokenNodes(sg));
   }
 
-  const headerTone = readerHeaderTone(text.category);
-
   return (
     <div className="min-h-[var(--vvh,100dvh)] bg-cream px-[22px] pb-[calc(var(--safe-bottom)+1rem)] pt-[calc(var(--safe-top)+1.25rem)]">
       {showProgressBadge && (
@@ -1908,198 +1914,41 @@ export default function Reader({ text }: { text: ReadingText }) {
         </>
       )}
 
-      {/* Header with back button */}
-      <div className="mb-4 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={handleBack}
-          className="ligne-pressable -ml-2 flex min-h-12 items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-brand"
-        >
-          <AppIcon name="back" />
-          Back
-        </button>
-      </div>
-
-      <section className="overflow-hidden rounded-card border border-cream-dark bg-cream-card">
-        <div className={`px-4 py-3.5 ${headerTone}`}>
-          <div className="min-w-0 flex-1">
-            <span className="mb-1.5 inline-block rounded-full bg-cream-card/75 px-2.5 py-1 font-mono text-[11px] font-bold uppercase leading-4 tracking-[0.08em] text-brand">
-              {topicLabel(text)}
-            </span>
-            <h1 lang={text.language === "en" ? "en" : "fr"} className="break-words font-french text-[26px] leading-[1.12] text-ink">
-              {text.title}
-            </h1>
-      {/* The assigned level, matching the card that led here; news has none.
-          See lib/readingLevel.ts. */}
-            <p className="ligne-meta mt-1.5 text-ink-muted">
-              {editorialLevel(text) ?? "News"} - {text.minutes} min
-            </p>
-          </div>
-        </div>
-        <div className="p-3.5">
-      <div className={`grid gap-2 ${canUseSpeech ? "grid-cols-2" : "grid-cols-1"}`}>
-        {canUseSpeech && (
+      <header className="mb-4">
+        <div className="flex items-center justify-between gap-3 border-b border-cream-dark pb-2">
           <button
             type="button"
-            onClick={handleToggleListenToArticle}
-            className={`ligne-pressable inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold ${
-              isSpeakingArticle ? "bg-brand text-cream" : "border border-cream-dark bg-cream text-ink"
-            }`}
+            onClick={handleBack}
+            className="ligne-pressable -ml-2 flex min-h-12 items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold text-brand"
           >
-            {isSpeakingArticle ? (
-              <>
-                <AppIcon name="pause" className="h-4 w-4" />
-                Stop listening
-              </>
-            ) : (
-              <>
-                <AppIcon name="volume" className="h-4 w-4" />
-                Listen to article
-              </>
-            )}
+            <AppIcon name="back" />
+            Back
           </button>
-        )}
-        <button
-          type="button"
-          onClick={handleToggleEnglishTranslation}
-          disabled={rereadMode}
-          className="ligne-pressable inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-cream-dark bg-cream px-3 text-xs font-semibold text-ink disabled:opacity-50"
-          aria-pressed={showEnglishTranslation}
-        >
-          <span
-            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-              showEnglishTranslation ? "bg-brand" : "bg-cream-fill"
-            }`}
-            aria-hidden="true"
-          >
-            <span
-              className={`inline-block h-4 w-4 rounded-full bg-cream transition-transform ${
-                showEnglishTranslation ? "translate-x-4" : "translate-x-0.5"
-              }`}
-            />
-          </span>
-          {showEnglishTranslation ? "Hide English" : "English help"}
-        </button>
-      </div>
-
-      <details
-        className="mt-2.5 rounded-2xl bg-cream-sunken px-3 py-2 text-xs leading-relaxed text-ink-muted"
-        open={readingHelpOpen}
-        onToggle={(event) => setReadingHelpOpen(event.currentTarget.open)}
-      >
-        <summary className="cursor-pointer font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
-          Reading options
-        </summary>
-        <p className="mt-2">
-          Tap a word for its meaning. Sorlio recognises common expressions automatically. For a difficult
-          sentence, tap a word and choose &ldquo;Explain the whole sentence&rdquo;.
-        </p>
-        {difficulty && (
-          <p className="mt-1">About {toPercent(difficulty.unknownWordRatio)}% of the words may be new to you.</p>
-        )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {isFirstA2Story && status !== "completed" && !rereadMode && (
-            <label className="flex min-h-11 w-full items-center justify-between gap-2 text-xs font-semibold text-ink">
-              Reading format
-              <select
-                value={firstLessonFormat}
-                onChange={(event) => {
-                  const format = event.currentTarget.value;
-                  if (format !== "short" && format !== "scroll" && format !== "guided") return;
-                  const currentParagraph = isChunkedStarterLesson ? currentPart.start : 0;
-                  const nextParts = lessonPartRanges(paragraphs.length, format);
-                  const nextStep = nextParts.findIndex(({ start, end }) => currentParagraph >= start && currentParagraph < end);
-                  setLessonStep(Math.max(0, nextStep));
-                  setFirstLessonFormat(format);
-                }}
-                className="min-h-11 rounded-xl border border-cream-dark bg-cream-card px-2 text-ink"
-              >
-                <option value="short">Short sections</option>
-                <option value="scroll">Scroll through</option>
-                <option value="guided">One paragraph at a time</option>
-              </select>
-            </label>
-          )}
           {canUseSpeech && (
             <button
               type="button"
-              onClick={cycleSpeechRate}
-              aria-label="Change speaking speed"
-              className="inline-flex min-h-11 items-center gap-1 rounded-full border border-cream-dark bg-cream-card px-3 text-xs font-semibold text-ink"
+              onClick={handleToggleListenToArticle}
+              className={`ligne-pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-semibold ${isSpeakingArticle ? "bg-brand text-cream" : "bg-brand-light text-brand"}`}
+              aria-label={isSpeakingArticle ? "Stop listening" : "Listen to article"}
             >
-              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 14h4l5 5V5l-5 5H4v4Z" />
-                <path d="M17 8a5 5 0 0 1 0 8" />
-              </svg>
-              Speed {settings.speechRate.toFixed(2)}x
+              <AppIcon name={isSpeakingArticle ? "pause" : "volume"} className="h-4 w-4" />
+              {isSpeakingArticle ? "Stop" : `${settings.speechRate}×`}
             </button>
           )}
-          <FeedbackButton
-            feature="reader"
-            articleId={text.id}
-            label="Report a problem"
-            className="inline-flex min-h-11 items-center rounded-full border border-cream-dark bg-cream-card px-3.5 text-xs font-semibold text-ink-muted"
-          />
         </div>
-      </details>
-
-      {showTapTip && !rereadMode && (
-        <div className="mt-2">
-          <CoachMark text="Tap any word to see what it means in this sentence." onDismiss={dismissTapTip} />
-        </div>
-      )}
-
-      {showAudioTip && (
-        <p className="mt-2 rounded-2xl bg-brand-light px-3 py-2 text-xs text-brand">
-          Try listening once before reading the sentence.{" "}
-          <button
-            type="button"
-            onClick={() => {
-              markAudioTipSeen();
-              setShowAudioTip(false);
-            }}
-            className="font-semibold underline underline-offset-2"
-          >
-            Got it
-          </button>
-        </p>
-      )}
-
-      {rereadMode && (
-        <div className="mt-3 rounded-2xl bg-brand-light px-3 py-2 text-xs font-semibold text-brand">
-          Second pass: English, highlights, and dictionary prompts are hidden.
-        </div>
-      )}
-
-      {showEnglishTranslation && (
-        <p className="mt-2 text-xs text-ink-muted">
-          {!shouldUseFluentTranslation() && (
-            <>
-              Showing rough offline English help ({translationModeLabel().toLowerCase()}).
-            </>
-          )}
-          {shouldUseFluentTranslation() && translationState === "loading" && "Natural English is loading. English lines will appear as soon as they are ready."}
-          {shouldUseFluentTranslation() && translationState === "ready" && !translationError && "Natural English translation, aligned between the French lines."}
-          {shouldUseFluentTranslation() && translationState === "ready" && translationError && (
-            <>
-              Some lines use rough offline help because natural English did not finish ({translationError}).{" "}
-              <button type="button" onClick={handleFetchFluentTranslation} className="underline">
-                Try again
-              </button>
-            </>
-          )}
-        </p>
-      )}
-        </div>
-      </section>
-
-      {isChunkedStarterLesson && (
-        <section className="mt-4 px-0.5">
-          <p className="ligne-meta text-brand">
-            Part {currentLessonStep} of {lessonStepCount} · {lessonStepSentenceLabel}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-accent-pinktext">
+            {editorialLevel(text) ?? "News"} · {topicLabel(text)}
           </p>
+          {isChunkedStarterLesson && (
+            <p className="text-xs font-semibold tabular-nums text-ink-muted">
+              {currentLessonStep} of {lessonStepCount}
+            </p>
+          )}
+        </div>
+        {isChunkedStarterLesson && (
           <div
-            className="mt-2 h-[3px] overflow-hidden rounded-full bg-cream-strong"
+            className="mt-2 h-1 overflow-hidden rounded-full bg-cream-strong"
             role="progressbar"
             aria-label={`Reading progress: part ${currentLessonStep} of ${lessonStepCount}`}
             aria-valuemin={0}
@@ -2108,12 +1957,154 @@ export default function Reader({ text }: { text: ReadingText }) {
           >
             <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${lessonProgress}%` }} />
           </div>
-        </section>
-      )}
+        )}
+        <h1 lang={text.language === "en" ? "en" : "fr"} className="mt-4 break-words font-french text-[clamp(1.85rem,8.6vw,2.5rem)] font-normal leading-[1.12] text-brand">
+          {text.title}
+        </h1>
+        <p className="mt-1.5 text-xs text-ink-muted">
+          {text.minutes} min read{isChunkedStarterLesson ? ` · ${lessonStepSentenceLabel}` : ""}
+          {!showTapTip && !rereadMode && " · Tap a word for its meaning."}
+        </p>
+      </header>
+
+      <section aria-label="Reading tools" className="space-y-2">
+        <div className="flex flex-wrap items-start gap-2">
+          <button
+            type="button"
+            onClick={handleToggleEnglishTranslation}
+            disabled={rereadMode}
+            className="ligne-pressable inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cream-dark bg-cream-card px-3 text-xs font-semibold text-ink disabled:opacity-50"
+            aria-pressed={showEnglishTranslation}
+          >
+            <span
+              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                showEnglishTranslation ? "bg-brand" : "bg-cream-fill"
+              }`}
+              aria-hidden="true"
+            >
+              <span
+                className={`inline-block h-4 w-4 rounded-full bg-cream transition-transform ${
+                  showEnglishTranslation ? "translate-x-4" : "translate-x-0.5"
+                }`}
+              />
+            </span>
+            {showEnglishTranslation ? "Hide English" : "English help"}
+          </button>
+
+          <details
+            className="rounded-xl border border-cream-dark bg-cream-sunken px-3 text-xs leading-relaxed text-ink-muted open:order-last open:w-full open:pb-3"
+            open={readingHelpOpen}
+            onToggle={(event) => setReadingHelpOpen(event.currentTarget.open)}
+          >
+            <summary className="min-h-[42px] cursor-pointer py-[13px] text-xs font-semibold text-ink-muted">
+              Reading options
+            </summary>
+            <p className="mt-2">
+              Tap a word for its meaning. Sorlio recognises common expressions automatically. For a difficult
+              sentence, tap a word and choose &ldquo;Explain the whole sentence&rdquo;.
+            </p>
+            {difficulty && (
+              <p className="mt-1">About {toPercent(difficulty.unknownWordRatio)}% of the words may be new to you.</p>
+            )}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {isFirstA2Story && status !== "completed" && !rereadMode && (
+                <label className="flex min-h-11 w-full items-center justify-between gap-2 text-xs font-semibold text-ink">
+                  Reading format
+                  <select
+                    value={firstLessonFormat}
+                    onChange={(event) => {
+                      const format = event.currentTarget.value;
+                      if (format !== "short" && format !== "scroll" && format !== "guided") return;
+                      const currentParagraph = isChunkedStarterLesson ? currentPart.start : 0;
+                      const nextParts = lessonPartRanges(paragraphs.length, format);
+                      const nextStep = nextParts.findIndex(({ start, end }) => currentParagraph >= start && currentParagraph < end);
+                      setLessonStep(Math.max(0, nextStep));
+                      setFirstLessonFormat(format);
+                    }}
+                    className="min-h-11 rounded-xl border border-cream-dark bg-cream-card px-2 text-ink"
+                  >
+                    <option value="short">Short sections</option>
+                    <option value="scroll">Scroll through</option>
+                    <option value="guided">One paragraph at a time</option>
+                  </select>
+                </label>
+              )}
+              {canUseSpeech && (
+                <button
+                  type="button"
+                  onClick={cycleSpeechRate}
+                  aria-label="Change speaking speed"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-cream-dark bg-cream-card px-3 text-xs font-semibold text-ink"
+                >
+                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 14h4l5 5V5l-5 5H4v4Z" />
+                    <path d="M17 8a5 5 0 0 1 0 8" />
+                  </svg>
+                  Speed {settings.speechRate.toFixed(2)}x
+                </button>
+              )}
+              <FeedbackButton
+                feature="reader"
+                articleId={text.id}
+                label="Report a problem"
+                className="inline-flex min-h-11 items-center rounded-full border border-cream-dark bg-cream-card px-3.5 text-xs font-semibold text-ink-muted"
+              />
+            </div>
+          </details>
+        </div>
+
+        {showTapTip && !rereadMode && (
+          <div className="mt-2">
+            <CoachMark text="Tap any word to see what it means in this sentence." onDismiss={dismissTapTip} />
+          </div>
+        )}
+
+        {showAudioTip && (
+          <p className="mt-2 rounded-2xl bg-brand-light px-3 py-2 text-xs text-brand">
+            Try listening once before reading the sentence.{" "}
+            <button
+              type="button"
+              onClick={() => {
+                markAudioTipSeen();
+                setShowAudioTip(false);
+              }}
+              className="font-semibold underline underline-offset-2"
+            >
+              Got it
+            </button>
+          </p>
+        )}
+
+        {rereadMode && (
+          <div className="mt-3 rounded-2xl bg-brand-light px-3 py-2 text-xs font-semibold text-brand">
+            Second pass: English, highlights, and dictionary prompts are hidden.
+          </div>
+        )}
+
+        {showEnglishTranslation && (
+          <p className="mt-2 text-xs text-ink-muted">
+            {!shouldUseFluentTranslation() && (
+              <>
+                Showing rough offline English help ({translationModeLabel().toLowerCase()}).
+              </>
+            )}
+            {shouldUseFluentTranslation() && translationState === "loading" && "Natural English is loading. English lines will appear as soon as they are ready."}
+            {shouldUseFluentTranslation() && translationState === "ready" && !translationError && "Natural English translation, aligned between the French lines."}
+            {shouldUseFluentTranslation() && translationState === "ready" && translationError && (
+              <>
+                Some lines use rough offline help because natural English did not finish ({translationError}).{" "}
+                <button type="button" onClick={handleFetchFluentTranslation} className="underline">
+                  Try again
+                </button>
+              </>
+            )}
+          </p>
+        )}
+      </section>
 
       <article
         ref={articleRef}
-        className={`no-select mt-5 space-y-6 border-t border-cream-dark/90 pt-5 font-french ${FONT_SIZE_CLASSES[settings.fontSize]} leading-[1.62] text-ink`}
+        className={`no-select mt-5 space-y-6 border-t border-cream-dark/90 pt-5 font-french ${FONT_SIZE_CLASSES[settings.fontSize]} leading-[1.68] text-ink`}
       >
         {visibleParagraphEntries.map(({ sentences, paragraphIndex }) =>
           showEnglishTranslation ? (
@@ -2477,21 +2468,6 @@ function dedupeArticles(articles: ReadingText[]): ReadingText[] {
   const byId = new Map<string, ReadingText>();
   for (const article of articles) byId.set(article.id, article);
   return [...byId.values()];
-}
-
-function readerHeaderTone(category: ReadingText["category"]): string {
-  switch (category) {
-    case "news-style":
-      return "bg-accent-pink";
-    case "sport":
-      return "bg-accent-gold";
-    case "culture":
-      return "bg-accent-violet";
-    case "science":
-      return "bg-accent-sky";
-    case "everyday life":
-      return "bg-accent-mint";
-  }
 }
 
 function buildRelatedArticles(current: ReadingText, candidates: ReadingText[], limit = 3): ReadingText[] {

@@ -6,22 +6,22 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* Palette channels (see tailwind.config.ts). Light values. */
-  --c-brand: 22 89 60;
-  --c-brand-dark: 15 62 43;
-  --c-brand-light: 228 239 231;
-  --c-cream: 255 252 244;
+  --c-brand: 25 54 84;
+  --c-brand-dark: 16 39 67;
+  --c-brand-light: 232 237 243;
+  --c-cream: 255 251 245;
   --c-cream-card: 255 255 255;
-  --c-cream-dark: 234 226 207;
-  --c-cream-sunken: 251 247 237;
-  --c-cream-chrome: 255 253 246;
-  --c-cream-fill: 241 235 220;
-  --c-cream-strong: 232 224 204;
-  --c-cream-gutter: 216 209 192;
-  --c-ink: 27 25 21;
-  --c-ink-muted: 110 104 88;
-  --c-ink-faint: 117 110 92;
-  --c-accent-pink: 243 220 216;
-  --c-accent-pinktext: 140 74 66;
+  --c-cream-dark: 231 223 212;
+  --c-cream-sunken: 249 243 235;
+  --c-cream-chrome: 255 251 245;
+  --c-cream-fill: 245 239 229;
+  --c-cream-strong: 223 218 209;
+  --c-cream-gutter: 243 236 226;
+  --c-ink: 24 38 58;
+  --c-ink-muted: 83 98 116;
+  --c-ink-faint: 96 107 121;
+  --c-accent-pink: 248 223 216;
+  --c-accent-pinktext: 164 66 58;
   --c-accent-sky: 221 237 240;
   --c-accent-skytext: 47 89 96;
   --c-accent-violet: 232 225 239;
@@ -33,8 +33,8 @@
   --c-yellow: 249 217 107;
   --c-yellow-ink: 94 74 14;
   --c-yellow-muted: 122 94 18;
-  --c-rose: 243 220 216;
-  --c-rose-ink: 140 74 66;
+  --c-rose: 248 223 216;
+  --c-rose-ink: 164 66 58;
   --c-journey-dot: 217 209 188;
   --c-journey-cleared: 93 122 108;
   --c-journey-current: 203 169 47;
@@ -60,26 +60,26 @@ html {
 /*
  * Dark theme. data-theme is set before first paint by the inline script in
  * app/layout.tsx (from the Theme setting, following the system when set to
- * "system"), so there is no light flash. Brand green is lightened so it stays
+ * "system"), so there is no light flash. Brand navy is lightened so it stays
  * readable as text on dark surfaces; text on brand fills uses text-cream,
  * which becomes the dark surface colour here.
  */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --c-brand: 99 185 143;
-  --c-brand-dark: 134 204 168;
-  --c-brand-light: 28 51 40;
-  --c-cream: 21 20 18;
-  --c-cream-card: 31 29 26;
-  --c-cream-dark: 54 50 43;
-  --c-cream-sunken: 26 25 22;
-  --c-cream-chrome: 25 24 21;
-  --c-cream-fill: 42 39 35;
-  --c-cream-strong: 58 54 47;
-  --c-cream-gutter: 12 11 10;
-  --c-ink: 241 236 226;
-  --c-ink-muted: 184 176 160;
-  --c-ink-faint: 163 155 138;
+  --c-brand: 174 202 236;
+  --c-brand-dark: 198 220 247;
+  --c-brand-light: 36 48 65;
+  --c-cream: 21 26 34;
+  --c-cream-card: 32 39 49;
+  --c-cream-dark: 61 70 83;
+  --c-cream-sunken: 27 34 44;
+  --c-cream-chrome: 24 30 39;
+  --c-cream-fill: 42 51 65;
+  --c-cream-strong: 61 70 83;
+  --c-cream-gutter: 13 18 25;
+  --c-ink: 244 239 230;
+  --c-ink-muted: 192 200 210;
+  --c-ink-faint: 165 177 191;
   --c-accent-pink: 58 38 34;
   --c-accent-pinktext: 237 179 169;
   --c-accent-sky: 27 47 51;

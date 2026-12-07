@@ -10,6 +10,7 @@ import { useGeneratedDictionary } from "@/lib/dictionary/useGeneratedDictionary"
 import { getCurrentStreak, isActiveToday } from "@/lib/habit";
 import { getGoals, getGoalsProgress } from "@/lib/goals";
 import AppIcon from "@/components/AppIcon";
+import { PaperBrand, PaperCafe } from "@/components/PaperBrand";
 import BottomSheet from "@/components/BottomSheet";
 import { getCustomTextById } from "@/lib/customTexts";
 import { getCachedRssTextById } from "@/lib/rss/rssTextCache";
@@ -199,16 +200,18 @@ export default function JourneyMap({ selectedLevel: selectedLevelProp, onLevelCh
   }
 
   return (
-    <section className="bg-cream px-[22px] pb-4 pt-[calc(var(--safe-top)+1.75rem)] text-ink">
+    <section className="bg-cream px-[22px] pb-4 pt-[calc(var(--safe-top)+1rem)] text-ink">
       <header>
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-sm font-semibold text-ink-muted">{mounted ? greeting() : "Hello"}</p>
-          {streak > 0 && (
-            <p className="text-sm font-semibold text-brand">
-              {streak} day streak
-              {todayActive ? "" : " · read today to keep it"}
-            </p>
-          )}
+        <div className="flex items-center justify-between gap-4 border-b border-cream-dark pb-3">
+          <PaperBrand />
+          <button
+            type="button"
+            onClick={() => setLevelSheetOpen(true)}
+            aria-label={`Browse lesson levels, currently ${visibleBand}`}
+            className="min-h-11 shrink-0 rounded-full bg-brand-light px-3 text-[11px] font-bold uppercase tracking-wide text-brand focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            Level {visibleBand}
+          </button>
         </div>
 
         {/* The one thing to do next, before anything else: resume what is
@@ -226,6 +229,11 @@ export default function JourneyMap({ selectedLevel: selectedLevelProp, onLevelCh
               {goalChosen ? ` · today ${Math.min(textsToday, dailyTextGoal)} of ${dailyTextGoal} ${dailyTextGoal === 1 ? "text" : "texts"}` : ""}
               {browsingAway && committedLevel ? ` · your level is ${committedLevel}` : ""}
             </p>
+            {streak > 0 && (
+              <p className="mt-1 text-xs font-semibold text-brand">
+                {streak} day streak{todayActive ? "" : " · read today to keep it"}
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -313,12 +321,7 @@ export default function JourneyMap({ selectedLevel: selectedLevelProp, onLevelCh
   );
 }
 
-function greeting(now: Date = new Date()): string {
-  const hour = now.getHours();
-  if (hour < 5 || hour >= 18) return "Good evening";
-  if (hour < 12) return "Good morning";
-  return "Good afternoon";
-}
+
 
 /**
  * The next thing to do, made dominant: a reading left open, otherwise the
@@ -346,18 +349,30 @@ function NextActionHero({
   }
   const continuing = !!resumeText || nextInProgress;
   return (
-    <div className="mt-5 rounded-card bg-brand px-5 py-5 text-cream shadow-raised">
-      <p className="text-sm font-semibold text-cream/80">{continuing ? "Continue reading" : `Next in your ${band} path`}</p>
-      <p lang="fr" className="mt-2 font-french text-[26px] leading-tight">{text.title}</p>
-      <p className="mt-1 text-sm text-cream/80">
-        {editorialLevel(text) ? `${editorialLevel(text)} · ` : ""}about {text.minutes} min
-      </p>
-      <Link
-        href={`/reader/${encodeURIComponent(text.id)}`}
-        className="ligne-pill mt-4 flex min-h-12 items-center justify-center bg-cream text-brand"
-      >
-        {continuing ? "Continue" : "Start lesson"}
-      </Link>
+    <div className="mt-5">
+      <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-accent-pinktext">Your French reading room</p>
+      <h1 className="mt-2.5 font-french text-[clamp(1.65rem,7.5vw,2.35rem)] font-normal leading-[1.1] text-brand">
+        {continuing ? "Pick up where you left off." : <>A little French<br /><span className="italic">goes a long way.</span></>}
+      </h1>
+      {!continuing && (
+        <>
+          <p className="mt-2 text-sm text-ink-muted">Short readings with words you can tap.</p>
+          <div className="mt-3.5"><PaperCafe /></div>
+        </>
+      )}
+      <div className="mt-3.5 rounded-2xl border border-cream-dark bg-cream-card p-3.5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-accent-pinktext">
+          {editorialLevel(text) ?? (continuing ? "In progress" : `${band} path`)} · {text.minutes} min read
+        </p>
+        <p lang={text.language === "en" ? "en" : "fr"} className="mt-1.5 break-words font-french text-[25px] leading-tight text-brand">{text.title}</p>
+        <Link
+          href={`/reader/${encodeURIComponent(text.id)}`}
+          className="ligne-pressable mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl bg-brand px-4 text-sm font-bold text-cream focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-cream-card"
+        >
+          {continuing ? "Continue reading" : "Start reading"}
+          <span aria-hidden="true" className="text-lg leading-none">→</span>
+        </Link>
+      </div>
     </div>
   );
 }

@@ -98,7 +98,7 @@ await t.section("News difficulty is honest (1-5)", async () => {
   t.check("3/4. the content estimator never supplies a level or fit on the card", !/difficulty\.cefr|difficulty\.label|FIT_LABELS|text\.difficulty/.test(card));
   t.check("3. fit compares assigned levels only", levelFit("B1", "B1") === "Good fit" && levelFit("A2", "B1") === "Easier" && levelFit("B2", "B1") === "Challenging" && levelFit("C1", "B1") === "Hard");
   const header = code("src/components/Reader.tsx");
-  t.check("4. the reader header, completion row and history follow the same rule", /\{editorialLevel\(text\) \?\? "News"\} - \{text\.minutes\} min/.test(header) && /level=\{editorialLevel\(text\)\}/.test(header) && /cefr: editorialLevel\(text\)/.test(header));
+  t.check("4. the reader header, completion row and history follow the same rule", /\{editorialLevel\(text\) \?\? "News"\} · \{topicLabel\(text\)\}/.test(header) && /\{text\.minutes\} min read/.test(header) && /level=\{editorialLevel\(text\)\}/.test(header) && /cefr: editorialLevel\(text\)/.test(header));
   t.check("4. 'For you, this one looks easy' (from the estimator) is gone", !/For you, this one looks/.test(header));
 
   const [scoredNews, scoredA2] = buildScorableArticles([news, starterTexts.find((text) => text.difficulty === "A2")], new Set());
