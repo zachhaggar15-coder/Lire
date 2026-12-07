@@ -15,6 +15,7 @@ import PwaInstallCard from "@/components/PwaInstallCard";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { PLAY_STORE_URL, isAndroidApp } from "@/lib/androidApp";
 import { readingMetricsEnabled, readingMetricsOptedIn, setReadingMetricsConsent } from "@/lib/readingMetrics";
+import { funnelMetricsAvailable, funnelMetricsOptedIn, setFunnelMetricsConsent } from "@/lib/funnelMetrics";
 import { markRated } from "@/lib/ratePrompt";
 import { deploymentEnvironment } from "@/lib/config";
 
@@ -120,9 +121,14 @@ export default function SettingsPage() {
   const [offlineCount, setOfflineCount] = useState(0);
   const [inAndroidApp, setInAndroidApp] = useState(false);
   const [readingMetrics, setReadingMetrics] = useState(false);
+  const [showFunnelMetrics, setShowFunnelMetrics] = useState(false);
+  const [funnelMetrics, setFunnelMetrics] = useState(false);
+  const [funnelError, setFunnelError] = useState(false);
   const [metricsError, setMetricsError] = useState(false);
   useEffect(() => {
     setReadingMetrics(readingMetricsOptedIn());
+    setShowFunnelMetrics(funnelMetricsAvailable());
+    setFunnelMetrics(funnelMetricsOptedIn());
     setSettings(getSettings());
     setSelectedLevel(getSelectedReadingLevel());
     setOfflineCount(getOfflineRssTextCount());
@@ -319,6 +325,20 @@ export default function SettingsPage() {
                 description="Help improve Sorlio by sharing two counts: when you finish a reading and when you come back on another day within a week. No stories, words or account details are sent. Off by default."
               />
               {metricsError && <p role="status" className="text-sm text-ink-muted">This device could not save your choice.</p>}
+            </>
+          )}
+          {showFunnelMetrics && (
+            <>
+              <Toggle
+                checked={funnelMetrics}
+                onChange={(value) => {
+                  setFunnelError(!setFunnelMetricsConsent(value));
+                  setFunnelMetrics(funnelMetricsOptedIn());
+                }}
+                label="Share usage counts (optional)"
+                description="Help improve Sorlio by sharing counts for finished readings, returning to read within a week, and opening Premium, tapping Google Play or starting checkout. No stories, words, account details or purchases are sent. Off by default; you can switch it off here any time."
+              />
+              {funnelError && <p role="status" className="text-sm text-ink-muted">This device could not save your choice.</p>}
             </>
           )}
           <SettingsLink href="/privacy" title="Privacy" description="What Sorlio stores, why, and your choices." />

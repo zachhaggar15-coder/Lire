@@ -1,5 +1,6 @@
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { activeIdentity, readJson, storeFor, writeJson } from "@/lib/localData/store";
+import { recordCheckoutStarted } from "@/lib/funnelMetrics";
 import { PREMIUM_PRODUCT_ID } from "@/lib/premium/types";
 import {
   PLAY_BILLING_METHOD,
@@ -123,7 +124,9 @@ function browserDeps(onState: (state: PurchaseState) => void): PurchaseDeps {
         // price configured in Play Console, which the sheet shows.
         { total: { label: "Sorlio Premium", amount: { currency: "GBP", value: "0" } } },
       );
-      const response = await request.show();
+      const payment = request.show();
+      recordCheckoutStarted();
+      const response = await payment;
       const details = response.details as { purchaseToken?: unknown } | undefined;
       return {
         purchaseToken: typeof details?.purchaseToken === "string" ? details.purchaseToken : null,

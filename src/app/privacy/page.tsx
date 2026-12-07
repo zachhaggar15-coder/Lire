@@ -20,7 +20,7 @@ const Mail = () => (
 /** Plain-language summary first: Sorlio is used by readers from 13 up. */
 const shortVersion = [
   "You can use Sorlio without an account. Your saved words, progress and settings then stay on your device.",
-  "Sorlio has no in-app adverts and never sells your data. Optional reading statistics, where available in the Android app, are off unless you turn them on.",
+  "Sorlio has no in-app adverts and never sells your data. Optional usage counts are off unless you turn them on in Settings, where available.",
   "If you sign in with Google, Sorlio keeps your email address and your learning data so it can sync between your devices. It does not keep your name or photo.",
   "Texts you import stay on your device unless you choose to sync them.",
   "AI features (Premium) send the word, sentence or text you ask about to OpenAI to get an answer. Nothing else about you is sent.",
@@ -48,7 +48,7 @@ const sections: Section[] = [
     body: (
       <>
         <p>
-          Without an account, everything Sorlio stores is kept in your browser or the app&rsquo;s storage on your device: saved and known words, phrases, reading history and progress, streaks and goals, grammar and practice progress, review settings, reading and listening preferences, texts you import, and a count of how many new words you have saved today (without Premium you can save {FREE_DAILY_NEW_SAVES} new words a day).
+          Without an account, Sorlio keeps your learning information in your browser or the app&rsquo;s storage on your device: saved and known words, phrases, reading history and progress, streaks and goals, grammar and practice progress, review settings, reading and listening preferences, texts you import, and a count of how many new words you have saved today (without Premium you can save {FREE_DAILY_NEW_SAVES} new words a day).
         </p>
         <p className="mt-2">
           None of this is sent to us. It stays until you remove it in Sorlio, clear the app&rsquo;s or browser&rsquo;s storage, or uninstall the app. If several people share a device, each Sorlio account&rsquo;s data is kept separately from the others and from data saved while signed out.
@@ -136,12 +136,13 @@ const sections: Section[] = [
     ),
   },
   {
-    title: "Optional reading statistics on Android",
+    title: "Optional usage counts",
     body: (
       <>
-        <p>If your version of the Android app shows Share reading stats in Settings → Account and app, you can choose to turn it on. If the setting is unavailable or switched off, no reading statistics are sent. You can switch it off at any time without losing features.</p>
-        <p className="mt-2">Sorlio adds to one daily total the first time you finish a reading after opting in, and to another total if you return on another day within a week. Your choice and the information used to count each event once stay on this device. We do not send your reading content, word lookups, account or device identifiers, or advertising or location information.</p>
-        <p className="mt-2">Only daily totals are stored in Supabase, for up to 400 days under Sorlio&rsquo;s scheduled cleanup. If you opt out, no new events are sent; earlier totals cannot be linked back to you or removed individually. The service briefly uses your IP address to prevent abuse, as described below.</p>
+        <p>If your version shows <strong>Share usage counts (optional)</strong> in You → Settings → Account and app, you can choose to turn it on. No usage counts are sent if the option is missing or you leave it off. You can switch it off in the same place at any time, without losing features. Opting in on the website does not opt you in on Android or vice versa.</p>
+        <p className="mt-2">If you opt in, Sorlio counts a first completed reading, a second completed reading on another day within seven days, visits to Premium, clicks to Google Play from the website, and attempts to open Google Play checkout in the app. Your browser or app storage holds your choice and the markers needed to avoid counting the same action repeatedly. We do not send your reading content, looked-up words, account or device identifiers, purchase references, ad identifiers or location with these counts.</p>
+        <p className="mt-2">Only daily totals, grouped by website or Android app, are stored in Supabase for up to 400 days under our scheduled cleanup. Switching off removes the local usage markers for that version of Sorlio and stops future requests. Already added totals cannot be traced back to you or removed individually. Our hosting and rate-limit services handle request information such as your IP address for security, as described below.</p>
+        <p className="mt-2">An older Android option, <strong>Share reading stats (optional)</strong>, where available, separately counts a first completed reading and returning to the app on another day within a week. That choice is not reused for the new usage counts. We assess paid sales separately using totals from Google Play financial reporting, not by linking purchase records to reading or upgrade events.</p>
       </>
     ),
   },
@@ -151,7 +152,7 @@ const sections: Section[] = [
       <>
         <p>Like any website, our hosting provider (Vercel) receives your IP address, device type and the page requested with each request, and keeps short-lived server logs to run and secure the service.</p>
         <p className="mt-2">
-          To stop abuse, some requests (feedback, account checks, optional reading statistics, sign-in to the admin area) are limited per IP address; the address is held for at most 15 minutes for this. We also keep daily totals with no information about who made them, such as &ldquo;AI requests that failed&rdquo; or &ldquo;accounts deleted&rdquo;, for up to 400 days.
+          To stop abuse, some requests (feedback, account checks, optional usage counts, sign-in to the admin area) are limited per IP address; the address is held for at most 15 minutes for this. We also keep daily totals with no information about who made them, such as &ldquo;AI requests that failed&rdquo; or &ldquo;accounts deleted&rdquo;, for up to 400 days.
         </p>
       </>
     ),
@@ -174,7 +175,7 @@ const sections: Section[] = [
       <>
         <p>We use these providers to run Sorlio. They act on our instructions and may only use the data to provide their service to us:</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li><strong className="text-ink">Supabase</strong>: accounts, sync, subscription records and feedback.</li>
+          <li><strong className="text-ink">Supabase</strong>: accounts, sync, subscription records, feedback and optional daily usage totals.</li>
           <li><strong className="text-ink">Vercel</strong>: hosting.</li>
           <li><strong className="text-ink">OpenAI</strong>: AI features (Premium).</li>
           <li><strong className="text-ink">Upstash</strong>: request limits and the news article cache (no learning data).</li>
@@ -191,7 +192,8 @@ const sections: Section[] = [
     body: (
       <ul className="list-disc space-y-1 pl-5">
         <li><strong className="text-ink">To provide what you ask for</strong> (contract): your account, sync, Premium and AI answers.</li>
-        <li><strong className="text-ink">Legitimate interests</strong>: keeping Sorlio secure and working, limiting abuse, anonymous daily totals, and acting on feedback. We have balanced these against your interests, taking extra care because some readers are teenagers.</li>
+        <li><strong className="text-ink">Consent</strong>: storing your optional usage-count choice and markers, and collecting the counts when you turn them on.</li>
+        <li><strong className="text-ink">Legitimate interests</strong>: keeping Sorlio secure and working, limiting abuse, daily operational totals, and acting on feedback. We have balanced these against your interests, taking extra care because some readers are teenagers.</li>
         <li><strong className="text-ink">Legal obligations</strong>: where the law requires us to keep or disclose information.</li>
       </ul>
     ),
