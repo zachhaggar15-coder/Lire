@@ -52,7 +52,7 @@ export default function HomePage() {
             window.dispatchEvent(new Event("storage"));
           }}
         />
-        <Link href="/french-reading-practice" className="my-4 block text-sm font-semibold text-brand underline">
+        <Link href="/french-reading-practice" className="my-4 inline-flex min-h-11 items-center text-sm font-semibold text-brand underline">
           Try an A2 or B1 reading without choosing a level
         </Link>
       </div>

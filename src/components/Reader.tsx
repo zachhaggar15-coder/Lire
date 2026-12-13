@@ -32,6 +32,9 @@ import {
   type SentenceMeaning,
 } from "@/lib/dictionary/resolveMeaning";
 import { recordReadingCompleted } from "@/lib/funnelMetrics";
+import { findPracticeReading, nextPracticeReading } from "@/data/practiceReadings";
+import { isAndroidApp } from "@/lib/androidApp";
+import { practiceHub } from "@/lib/practice/publicRoutes";
 import { recordFirstReadingCompletion } from "@/lib/readingMetrics";
 import { getProgress, markCompleted, markOpened } from "@/lib/progress";
 import { activeMinutesFromMs, recordArchiveEntry } from "@/lib/archive";
@@ -1523,7 +1526,11 @@ export default function Reader({ text }: { text: ReadingText }) {
     // tapping, rather than a same-looking "Continue" silently landing
     // somewhere unexpected.
     const nextLessonLevel = nextLessonText?.difficulty ?? nextStage?.band ?? null;
-    const nextAction = nextRecommendation
+    const nextPublicReading = nextPracticeReading(text.id);
+    const isPublicPractice = Boolean(findPracticeReading(text.id));
+    const nextAction = nextPublicReading
+      ? { label: `Next: ${nextPublicReading.title} (${nextPublicReading.difficulty})`, textId: nextPublicReading.id }
+      : nextRecommendation
       ? {
           label:
             nextStage && (!currentStage || nextStage.globalIndex !== currentStage.globalIndex)
@@ -1548,7 +1555,8 @@ export default function Reader({ text }: { text: ReadingText }) {
         // no usable referrer; keep the default
       }
     }
-    const mapLabel = isStarterLesson ? `Return to the ${band} map` : mapTarget === "/live-news" ? "Back to News" : "Back to home";
+    if (isPublicPractice) mapTarget = practiceHub;
+    const mapLabel = isPublicPractice ? "Back to reading practice" : isStarterLesson ? `Return to the ${band} map` : mapTarget === "/live-news" ? "Back to News" : "Back to home";
 
     // Lookups-per-100-words: a support-use signal, not a comprehension score.
     // wordLookupCount is this session's own count (reset when the article changed),
@@ -2439,6 +2447,7 @@ export default function Reader({ text }: { text: ReadingText }) {
           onPrimaryAction={handleLessonCompletePrimaryAction}
           mapActionLabel={lessonComplete.mapLabel}
           onReturnToMap={handleLessonCompleteReturnToMap}
+          showPracticePlayLink={Boolean(findPracticeReading(text.id)) && !isAndroidApp()}
           practiceText={text}
           practicePlan={lessonComplete.practicePlan}
           lookupRate={lessonComplete.lookupRate}

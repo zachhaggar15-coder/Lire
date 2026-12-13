@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { beginnerStoryId } from "@/data/practiceReadings";
 import { PaperBrand, PaperCafe } from "@/components/PaperBrand";
 import type { Difficulty } from "@/types";
 import { saveOnboarding } from "@/lib/onboarding";
@@ -71,6 +73,10 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
           <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
             Read French at your level, tap words for their meaning, and save useful ones for review.
           </p>
+          <Link href={`/reader/${beginnerStoryId}`} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand px-4 font-semibold text-cream">
+            Read a story now
+          </Link>
+          <p className="mt-1 text-xs text-ink-muted">A complete beginner story, about a minute. No setup needed.</p>
           <div className="mt-4"><PaperCafe /></div>
           <div className="mt-4 rounded-2xl border border-cream-dark bg-cream-sunken px-4 py-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-pinktext">Try a translation</p>
