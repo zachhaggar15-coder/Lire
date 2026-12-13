@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import ArticleBrowserPage from "@/components/ArticleBrowserPage";
 import FirstRunOnboarding from "@/components/FirstRunOnboarding";
 import InteractiveWalkthrough from "@/components/onboarding/InteractiveWalkthrough";
@@ -51,6 +52,9 @@ export default function HomePage() {
             window.dispatchEvent(new Event("storage"));
           }}
         />
+        <Link href="/french-reading-practice" className="my-4 block text-sm font-semibold text-brand underline">
+          Try an A2 or B1 reading without choosing a level
+        </Link>
       </div>
     );
   }
@@ -71,5 +75,12 @@ export default function HomePage() {
     );
   }
 
-  return <ArticleBrowserPage mode="articles" />;
+  return (
+    <>
+      <ArticleBrowserPage mode="articles" />
+      <Link href="/french-reading-practice" className="mx-5 my-4 inline-block text-sm font-semibold text-brand underline">
+        Free A2 and B1 reading practice
+      </Link>
+    </>
+  );
 }
