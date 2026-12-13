@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { findPracticeReading } from "@/data/practiceReadings";
+import { labStories } from "@/data/labStories";
 import { getTextById, texts } from "@/data/texts";
 import ReaderPageClient from "./ReaderPageClient";
 
@@ -11,11 +12,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const text = findPracticeReading(id);
-  if (!text) return {};
-  const title = `${text.title} · ${text.difficulty} French reading | Sorlio`;
+  const lab = labStories.find((story) => story.id === id);
+  if (!text && !lab) return {};
+  const title = `${text?.title ?? lab?.title} · ${text?.difficulty ?? lab?.level} French reading | Sorlio`;
   return {
     title,
-    description: text.blurbEn ?? undefined,
+    description: text?.blurbEn ?? (lab ? `An original ${lab.level} passage from Sorlio’s French Reading Lab.` : undefined),
     alternates: { canonical: `/reader/${id}` },
     robots: { index: false, follow: true },
     openGraph: { title, url: `/reader/${id}` },
