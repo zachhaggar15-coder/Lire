@@ -73,6 +73,7 @@ interface LessonCompleteScreenProps {
   dailyGoalOffer?: { onChoose: (minutes: 5 | 10 | null) => void } | null;
   /** Link to Review when this reading saved words. */
   reviewHref?: string;
+  showPracticePlayLink?: boolean;
 }
 
 /**
@@ -108,6 +109,7 @@ export default function LessonCompleteScreen({
   levelLabel,
   dailyGoalOffer,
   reviewHref = "/review",
+  showPracticePlayLink = false,
 }: LessonCompleteScreenProps) {
   const [goalAnswered, setGoalAnswered] = useState(false);
   const { context: access } = useAccess();
@@ -444,6 +446,11 @@ export default function LessonCompleteScreen({
         {/* A non-lesson completion (no distinct next text queued) falls back
             to the same map/home label for both actions — showing it twice
             is redundant, not a real second choice. */}
+        {showPracticePlayLink && (
+          <a href="https://play.google.com/store/apps/details?id=app.sorlio.reader" className="mx-auto flex min-h-11 w-fit items-center justify-center px-2 text-sm text-ink-muted underline underline-offset-4">
+            Get Sorlio on Google Play (optional)
+          </a>
+        )}
         {mapActionLabel !== primaryActionLabel && (
           <button
             type="button"

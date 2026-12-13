@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { productionDomain } from "@/lib/config";
+import { practiceHub, publicPracticePages } from "@/lib/practice/publicRoutes";
 
 /**
  * Sitemap for the stable, publicly meaningful routes.
@@ -18,7 +19,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const routes: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }> = [
     { path: "/", priority: 1, changeFrequency: "daily" },
-    { path: "/french-reading-practice", priority: 0.8, changeFrequency: "monthly" },
+    { path: practiceHub, priority: 0.8, changeFrequency: "monthly" },
+    ...Object.keys(publicPracticePages).map((slug) => ({
+      path: `${practiceHub}/${slug}`, priority: 0.7, changeFrequency: "monthly" as const,
+    })),
     { path: "/articles", priority: 0.8, changeFrequency: "daily" },
     { path: "/live-news", priority: 0.7, changeFrequency: "daily" },
     { path: "/premium", priority: 0.6, changeFrequency: "monthly" },
