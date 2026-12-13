@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Newsreader, Space_Grotesk, Space_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import BottomNav from "@/components/BottomNav";
 import ServiceWorker from "@/components/ServiceWorker";
@@ -15,36 +15,39 @@ import ThemeController from "@/components/ThemeController";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { productionDomain } from "@/lib/config";
 
-// `subsets` only chooses what is preloaded: every subset's @font-face is
-// still declared and fetched by unicode-range if a page needs it. French
-// (including œ/Œ) is in "latin", so preloading "latin-ext" too doubled the
-// fonts every page downloaded up front (12 files, ~290 KB) for no benefit.
-const ui = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Licensed local Latin WOFF2 files keep the same French/English glyphs,
+// family weights, font variables and fallbacks without a build-time font CDN.
+const ui = localFont({
+  src: "./fonts/space-grotesk.woff2",
+  weight: "400 700",
   variable: "--font-ui",
   display: "swap",
 });
 
-const french = Newsreader({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+const french = localFont({
+  src: [
+    { path: "./fonts/newsreader.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/newsreader-italic.woff2", weight: "400 700", style: "italic" },
+  ],
   variable: "--font-french",
+  adjustFontFallback: "Times New Roman",
   display: "swap",
 });
 
-const micro = Space_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const micro = localFont({
+  src: [
+    { path: "./fonts/space-mono-regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/space-mono-bold.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-micro",
   display: "swap",
 });
 
-const numeral = Instrument_Serif({
-  subsets: ["latin"],
+const numeral = localFont({
+  src: "./fonts/instrument-serif.woff2",
   weight: "400",
   variable: "--font-numeral",
+  adjustFontFallback: "Times New Roman",
   display: "swap",
 });
 
