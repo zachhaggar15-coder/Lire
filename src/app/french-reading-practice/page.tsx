@@ -28,6 +28,7 @@ export default function FrenchReadingPracticePage() {
       {foundationReadings.map((text) => <PublicReadingCard key={text.id} text={text} showNext />)}
       <nav aria-label="More reading practice" className="rounded-xl bg-cream-fill p-3">
         <ul>
+          <li><Link className="inline-flex min-h-11 items-center font-semibold text-brand underline" href="/reading-lab">Reading Lab: stories and activities</Link></li>
           {Object.entries(publicPracticePages).map(([slug, page]) => (
             <li key={slug}><Link className="inline-flex min-h-11 items-center font-semibold text-brand underline" href={`${practiceHub}/${slug}`}>{page.nav}</Link></li>
           ))}

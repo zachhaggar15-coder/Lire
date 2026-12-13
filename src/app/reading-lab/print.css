@@ -1,0 +1,8 @@
+@media print {
+  body:has(.lab-print) { color: #000 !important; background: #fff !important; }
+  body:has(.lab-print) > div { display: block !important; max-width: none !important; background: #fff !important; }
+  body:has(.lab-print) nav,
+  body:has(.lab-print) .no-lab-print { display: none !important; }
+  .lab-print { max-width: none !important; font: 11pt Georgia, serif; padding: 0 !important; }
+  .lab-print article, .lab-print section { break-inside: avoid; padding: 12pt 0; border-bottom: 1px solid #999; }
+}

@@ -42,6 +42,7 @@ export const SUITES = [
   "test-reading-metrics.mjs",
   "test-funnel-metrics.mjs",
   "test-public-reading-practice.mjs",
+  "test-reading-lab.mjs",
   "test-reading-experience.mjs",
   "test-baseline-comparison.mjs",
   "test-diagnostic-messaging.mjs",
