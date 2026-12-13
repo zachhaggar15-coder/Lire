@@ -1,6 +1,7 @@
 import type { ReadingText } from "@/types";
 import { publicDomainTexts } from "@/data/publicDomainTexts";
 import { starterTexts } from "@/data/starterTexts";
+import { practiceReaderTexts } from "@/data/practiceReadings";
 import { stripMetadataOnlyBlurb } from "@/lib/readingSummaries";
 
 /**
@@ -150,6 +151,7 @@ Le marché du dimanche est un vrai moment de vie pour les habitants du quartier.
 
 export const texts: ReadingText[] = [
   ...starterTexts,
+  ...practiceReaderTexts,
   ...coreTexts,
   ...publicDomainTexts.map(stripMetadataOnlyBlurb),
 ];
