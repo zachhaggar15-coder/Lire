@@ -27,7 +27,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/reading-lab/cards", priority: 0.5, changeFrequency: "monthly" },
     { path: "/reading-lab/worksheet", priority: 0.5, changeFrequency: "monthly" },
     { path: "/reading-lab/worksheet/answers", priority: 0.3, changeFrequency: "monthly" },
-    { path: "/articles", priority: 0.8, changeFrequency: "daily" },
     { path: "/live-news", priority: 0.7, changeFrequency: "daily" },
     { path: "/premium", priority: 0.6, changeFrequency: "monthly" },
     { path: "/grammar", priority: 0.5, changeFrequency: "monthly" },
