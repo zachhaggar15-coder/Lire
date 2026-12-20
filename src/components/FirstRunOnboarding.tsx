@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { beginnerStoryId } from "@/data/practiceReadings";
 import { PaperBrand, PaperCafe } from "@/components/PaperBrand";
 import type { Difficulty } from "@/types";
@@ -61,6 +60,12 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
     if (first) router.push(`/reader/${encodeURIComponent(first.textId)}`);
   }
 
+  function startBeginnerStory() {
+    saveOnboarding("A1", []);
+    onComplete?.();
+    router.push(`/reader/${beginnerStoryId}`);
+  }
+
   if (screen === "welcome") {
     return (
       <section className="flex min-h-[calc(100dvh-6rem)] flex-col justify-between" aria-labelledby="welcome-title">
@@ -73,10 +78,13 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
           <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
             Read French at your level, tap words for their meaning, and save useful ones for review.
           </p>
-          <Link href={`/reader/${beginnerStoryId}`} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand px-4 font-semibold text-cream">
-            Read a story now
-          </Link>
-          <p className="mt-1 text-xs text-ink-muted">A complete beginner story, about a minute. No setup needed.</p>
+          <button type="button" onClick={() => setScreen("level")} className="ligne-pill mt-4 min-h-12 w-full bg-brand text-cream">
+            Get started · choose your level
+          </button>
+          <button type="button" onClick={startBeginnerStory} className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl border border-brand/30 px-4 font-semibold text-brand">
+            Start with an A1 story
+          </button>
+          <p className="mt-1 text-xs text-ink-muted">About a minute. Start at beginner level; change it any time.</p>
           <div className="mt-4"><PaperCafe /></div>
           <div className="mt-4 rounded-2xl border border-cream-dark bg-cream-sunken px-4 py-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-pinktext">Try a translation</p>
@@ -98,11 +106,7 @@ export default function FirstRunOnboarding({ onComplete }: FirstRunOnboardingPro
             </p>
           </div>
         </div>
-        <div className="pt-4" style={{ paddingBottom: "calc(1rem + var(--safe-bottom))" }}>
-          <button type="button" onClick={() => setScreen("level")} className="ligne-pill min-h-12 w-full bg-brand text-cream">
-            Get started
-          </button>
-        </div>
+        <div aria-hidden="true" style={{ paddingBottom: "calc(1rem + var(--safe-bottom))" }} />
       </section>
     );
   }

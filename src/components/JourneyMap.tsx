@@ -9,8 +9,11 @@ import { getOnboardingState, getSelectedReadingLevel } from "@/lib/onboarding";
 import { useGeneratedDictionary } from "@/lib/dictionary/useGeneratedDictionary";
 import { getCurrentStreak, isActiveToday } from "@/lib/habit";
 import { getGoals, getGoalsProgress } from "@/lib/goals";
+import { getSavedWords } from "@/lib/storage";
+import { buildReviewQueue } from "@/lib/spacedRepetition";
+import { practiceReaderTexts } from "@/data/practiceReadings";
 import AppIcon from "@/components/AppIcon";
-import { PaperBrand, PaperCafe } from "@/components/PaperBrand";
+import { PaperBrand } from "@/components/PaperBrand";
 import BottomSheet from "@/components/BottomSheet";
 import { getCustomTextById } from "@/lib/customTexts";
 import { getCachedRssTextById } from "@/lib/rss/rssTextCache";
@@ -100,6 +103,7 @@ export default function JourneyMap({ selectedLevel: selectedLevelProp, onLevelCh
       : null;
   const streak = mounted ? getCurrentStreak() : 0;
   const todayActive = mounted ? isActiveToday() : false;
+  const dueWords = mounted ? buildReviewQueue(getSavedWords()).length : 0;
   const goals = mounted ? getGoals() : null;
   const goalProgress = mounted ? getGoalsProgress() : null;
   const dailyTextGoal = goals?.articlesPerDay ?? 1;
@@ -113,7 +117,7 @@ export default function JourneyMap({ selectedLevel: selectedLevelProp, onLevelCh
   // An open reading wins over the next lesson, wherever it came from.
   const resumeText =
     hasInProgressReading && resumeTextId && resumeTextId !== nextVisible?.textId
-      ? getJourneyText(resumeTextId) ?? getCustomTextById(resumeTextId) ?? getBuiltInTextById(resumeTextId) ?? getCachedRssTextById(resumeTextId) ?? null
+      ? getJourneyText(resumeTextId) ?? practiceReaderTexts.find((text) => text.id === resumeTextId) ?? getCustomTextById(resumeTextId) ?? getBuiltInTextById(resumeTextId) ?? getCachedRssTextById(resumeTextId) ?? null
       : null;
   const nextInProgress = !!nextVisible && getProgress(nextVisible.textId).status === "in-progress";
   const browsingAway = committedLevel !== null && visibleBand !== committedLevel;
@@ -147,7 +151,7 @@ export default function JourneyMap({ selectedLevel: selectedLevelProp, onLevelCh
   }, [visibleBand, mounted]);
 
   useEffect(() => {
-    if (!mounted || !currentStageIsVisible || hasInProgressReading) return;
+    if (!mounted || !currentStageIsVisible || hasInProgressReading || window.location.hash !== "#journey-current") return;
     const timer = window.setTimeout(() => {
       currentRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
     }, 150);
@@ -217,6 +221,12 @@ export default function JourneyMap({ selectedLevel: selectedLevelProp, onLevelCh
         {/* The one thing to do next, before anything else: resume what is
             open, otherwise the next lesson on the path. */}
         <NextActionHero resumeText={resumeText} nextText={nextVisible ? nextText : null} nextInProgress={nextInProgress} band={visibleBand} />
+        {dueWords > 0 && (
+          <Link href="/review" className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-brand/20 bg-brand-light px-4 py-3 text-sm font-semibold text-brand">
+            <span>{dueWords} saved {dueWords === 1 ? "word" : "words"} ready to review</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
 
         <div className="mt-6 flex items-end justify-between gap-4">
           <div className="min-w-0">
@@ -355,10 +365,7 @@ function NextActionHero({
         {continuing ? "Pick up where you left off." : <>A little French<br /><span className="italic">goes a long way.</span></>}
       </h1>
       {!continuing && (
-        <>
-          <p className="mt-2 text-sm text-ink-muted">Short readings with words you can tap.</p>
-          <div className="mt-3.5"><PaperCafe /></div>
-        </>
+        <p className="mt-2 text-sm text-ink-muted">Read a little today. Tap words whenever you need help.</p>
       )}
       <div className="mt-3.5 rounded-2xl border border-cream-dark bg-cream-card p-3.5">
         <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-accent-pinktext">

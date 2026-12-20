@@ -14,7 +14,7 @@ import { parseRssFeed } from "../src/lib/rss/parseRss.ts";
 import { itemToRssReadingText } from "../src/lib/rss/rssToReadingText.ts";
 import { RSS_LISTING_CDN_CACHE_CONTROL, getRssListingCacheHeaders } from "../src/lib/rss/rssDeliveryPolicy.ts";
 import { todayKey } from "../src/lib/rss/seededShuffle.ts";
-import { clampRssSelectionToLimit, parseLimit } from "../src/app/api/rss-texts/route.ts";
+import { clampRssSelectionToLimit, parseLimit } from "../src/lib/rss/rssDeliveryPolicy.ts";
 import { readFileSync } from "node:fs";
 
 let passed = 0;
@@ -165,6 +165,9 @@ const sample = Array.from({ length: 80 }, (_, index) => ({ id: `item-${index}` }
 for (const limit of [1, 3, 5]) {
   check(`limit=${limit} is a hard response ceiling`, clampRssSelectionToLimit(sample, parseLimit(String(limit))).length, limit);
 }
+check("invalid limit uses the default", parseLimit("not-a-number"), 5);
+check("nonpositive limit uses the default", parseLimit("-1"), 5);
+check("fractional positive limit is floored", parseLimit("2.9"), 2);
 check("missing limit uses the documented default", clampRssSelectionToLimit(sample, parseLimit(null)).length, 5);
 check("oversized limit is capped at the maximum", clampRssSelectionToLimit(sample, parseLimit("500")).length, 50);
 check("fallback-sized input still respects limit=1", clampRssSelectionToLimit(sample.slice(0, 9), parseLimit("1")).length, 1);

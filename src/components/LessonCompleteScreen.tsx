@@ -112,7 +112,7 @@ export default function LessonCompleteScreen({
   showPracticePlayLink = false,
 }: LessonCompleteScreenProps) {
   const [goalAnswered, setGoalAnswered] = useState(false);
-  const { context: access } = useAccess();
+  const { context: access, ready: accessReady } = useAccess();
   const saveAllowed = canSaveNewWord(access).allowed;
   useModalPresence(true);
   // This is the app's most-seen full-screen overlay — it needs the same
@@ -263,6 +263,17 @@ export default function LessonCompleteScreen({
               ))}
             </div>
           </div>
+        )}
+
+        <p className="mt-4 text-sm leading-relaxed text-ink-muted">
+          Come back tomorrow for the next reading{stats.savedWords > 0 ? " and a quick review of your saved words." : "."} Short, regular sessions build a reading habit.
+        </p>
+        {accessReady && access.tier !== "premium" && percentRead >= 100 && stats.wordsTapped > 0 && (
+          <section className="mt-4 rounded-card border border-brand/20 bg-brand-light p-3">
+            <p className="text-sm font-semibold text-brand">Make every reading count</p>
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">With Premium, save as many useful words as you like and get extra AI explanations when a sentence is tricky. Reading and dictionary lookups stay free.</p>
+            <Link href="/premium" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-2">Explore Premium</Link>
+          </section>
         )}
 
         <details className="mt-5">

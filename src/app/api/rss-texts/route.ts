@@ -20,7 +20,7 @@ import {
   type CandidatePool,
 } from "@/lib/rss/candidatePool";
 import { refreshAndPersistCandidatePool } from "@/lib/rss/candidatePoolRefresh";
-import { getRssListingCacheHeaders } from "@/lib/rss/rssDeliveryPolicy";
+import { DEFAULT_LIMIT, clampRssSelectionToLimit, getRssListingCacheHeaders, parseLimit } from "@/lib/rss/rssDeliveryPolicy";
 
 /**
  * Rebuilding the candidate pool now sometimes scrapes full articles
@@ -31,9 +31,6 @@ import { getRssListingCacheHeaders } from "@/lib/rss/rssDeliveryPolicy";
  */
 export const maxDuration = 300;
 
-/** How many texts a plain (unfiltered) request gets by default. */
-const DEFAULT_LIMIT = 5;
-const MAX_LIMIT = 50;
 const isDev = process.env.NODE_ENV !== "production";
 
 // Process-lifetime hot cache. A cold instance reads the shared promoted pool;
@@ -96,16 +93,6 @@ async function getCandidatePool(): Promise<CandidatePool> {
   candidatePoolCache = fallback;
   scheduleBackgroundRefresh();
   return fallback;
-}
-
-export function parseLimit(raw: string | null): number {
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n <= 0) return DEFAULT_LIMIT;
-  return Math.min(MAX_LIMIT, Math.floor(n));
-}
-
-export function clampRssSelectionToLimit<T>(items: T[], limit: number): T[] {
-  return items.slice(0, Math.max(0, limit));
 }
 
 function isKnownCategory(value: string): value is Category {
