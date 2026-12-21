@@ -29,6 +29,7 @@ await t.section("1. New learner: one decision, then a reading", async () => {
   t.check("no topics, goal, account, sign-in or Premium during first run", !/topic|goal|sign in|signIn|account|Premium|£/i.test(picker));
   t.check("no overclaims", !/fluent|known words|\d,\d{3} words/i.test(picker));
   t.check("Start first reading opens the journey's next reading", /Start first reading/.test(picker) && /getNextTextForReader\(\{ selectedLevel: level \}\)/.test(picker) && /router\.push\(`\/reader\//.test(picker));
+  t.check("the direct A1 story saves the selected level before routing", /function startBeginnerStory\(\)[\s\S]*?saveOnboarding\("A1", \[\]\)[\s\S]*?router\.push\(`\/reader\/\$\{beginnerStoryId\}\x60\)/.test(picker) && /onClick=\{startBeginnerStory\}/.test(picker));
   t.check("levels are a keyboard-reachable radio group", /role="radiogroup"/.test(picker) && /role="radio"/.test(picker) && /aria-checked=\{selected\}/.test(picker));
 
   t.check("a brand-new learner has no onboarding state", onboarding.getOnboardingState() === null);
@@ -55,6 +56,7 @@ await t.section("3/10. Completion: next action first, details behind a disclosur
   const details = screen.indexOf("Session details");
   t.check("diagnostics, stats, Sorlio Level and rating sit under Session details", details > -1 && screen.indexOf("<ReadingDiagnosticsCard") > details && screen.indexOf("Sorlio Level") > details && screen.indexOf("<RateSorlioCard") > details);
   t.check("the primary action is the next step; Review is offered when words were saved", /onClick=\{onPrimaryAction\}/.test(screen) && /stats\.savedWords > 0 && \(\s*<Link href=\{reviewHref\}/.test(screen) && /Review \{stats\.savedWords\} saved/.test(screen));
+  t.check("Premium is optional, only after reading help was used, and never flashed before entitlement loads", /accessReady && access\.tier !== "premium" && percentRead >= 100 && stats\.wordsTapped > 0/.test(screen) && /Reading and dictionary lookups stay free/.test(screen));
   t.check("a daily goal is offered once, skippably, after a reading", /Want a small daily target\?/.test(screen) && /"Not now"/.test(screen));
   onboarding.setGoalPreset("light");
   t.check("choosing 5 min stores a goal", onboarding.getOnboardingState().goalPreset === "light");
@@ -79,6 +81,8 @@ await t.section("5. Lessons: the next action dominates", async () => {
   const library = code("src/components/ArticleBrowserPage.tsx");
   t.check("no Premium card above the lessons", !/PremiumPromoCard/.test(library));
   t.check("a hero card leads with the next reading", /<NextActionHero/.test(journey) && journey.indexOf("<NextActionHero") < journey.indexOf("Change level"));
+  t.check("normal launch does not scroll the next-action hero out of view", /window\.location\.hash !== "#journey-current"/.test(journey));
+  t.check("due vocabulary links to review only when real due words exist", /buildReviewQueue\(getSavedWords\(\)\)\.length/.test(journey) && /dueWords > 0/.test(journey));
   t.check("levels are in a sheet behind Change level, not six permanent pills", /setLevelSheetOpen\(true\)/.test(journey) && /<BottomSheet open=\{levelSheetOpen\}[\s\S]{0,600}<LevelSwitcher/.test(journey));
   t.check("Jump ahead is under More options", /More options<\/summary>[\s\S]{0,400}Jump ahead/.test(journey));
 });

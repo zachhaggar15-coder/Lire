@@ -110,7 +110,8 @@ export default function PremiumPageClient() {
 
       <section className="rounded-card bg-brand p-5 text-cream shadow-raised">
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-cream/80">Premium</p>
-        <h2 className="mt-1 text-2xl font-semibold leading-tight">Understand the whole sentence, not just the words</h2>
+        <h2 className="mt-1 text-2xl font-semibold leading-tight">Make more of every French reading</h2>
+        <p className="mt-2 text-sm leading-relaxed text-cream/90">Build your vocabulary from the stories you enjoy, with extra explanations when the dictionary alone is not enough.</p>
         {!complimentary && (
           <p className="mt-2 text-sm text-cream/90">
             {priceLabel}
